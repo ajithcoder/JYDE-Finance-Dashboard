@@ -62,13 +62,12 @@ npm run build             # Production Vite build
 
 ---
 
-## Automated Deployment (GitHub Pages + `finance.jesusyouth.de`)
+## Automated Deployment (GitHub Pages)
 
-Pushes to `main` automatically run type-checks, tests, `npm run build`, and deploy `dist/` (including `public/CNAME`) to **GitHub Pages** via `.github/workflows/deploy-pages.yml` while continuing to use Firebase project `digital-method-t7jcg` for Authentication and Firestore:
+Pushes to `main` automatically run type-checks, tests, `npm run build`, and deploy `dist/` to **GitHub Pages** (`https://finance.jyde.github.io`) via `.github/workflows/deploy-pages.yml` while continuing to use Firebase project `digital-method-t7jcg` for Authentication and Firestore:
 
-1. **Enable GitHub Pages**: In your GitHub repository, open **Settings → Pages** and set **Source** to **GitHub Actions**. (Note: GitHub Free requires the repository to be Public for GitHub Pages; private repositories require GitHub Pro/Team/Enterprise.)
-2. **Custom Domain & DNS**: Under **Settings → Pages → Custom domain**, enter `finance.jesusyouth.de` (and check **Enforce HTTPS** once DNS verifies), then add a `CNAME` DNS record at `jesusyouth.de` pointing `finance` to `<your-github-username>.github.io`.
-3. **Authorized Auth Domain**: In the **Firebase Console** for `digital-method-t7jcg`, open **Authentication → Settings → Authorized domains** and add `finance.jesusyouth.de` so Google Sign-In works on your custom URL.
+1. **GitHub Repository Name**: Ensure your GitHub repository is named `finance.jyde.github.io` (or configure your repository **Settings → Pages** with **Source** set to **GitHub Actions**).
+2. **Authorized Auth Domain**: In the **Firebase Console** for `digital-method-t7jcg`, open **Authentication → Settings → Authorized domains** and add `finance.jyde.github.io` (and `*.github.io`) so Google Sign-In works on your live URL.
 
 ---
 
