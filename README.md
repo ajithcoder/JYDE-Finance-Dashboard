@@ -1,6 +1,6 @@
 # JY Finance Dashboard — Jesus Youth Germany
 
-A private, browser-based stewardship & financial administration portal built for **Jesus Youth Germany** on React 19, TypeScript, Vite, Tailwind CSS v4, and Firebase (Authentication + Firestore on the Spark no-cost tier).
+A private, browser-based stewardship & financial administration portal built for **Jesus Youth Germany** on React 19, TypeScript, Vite, Tailwind CSS v4, and Firebase (Authentication + Firestore on the Spark no-cost tier). (Triggered pipeline update)
 
 ---
 
