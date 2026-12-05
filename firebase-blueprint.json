@@ -1,0 +1,277 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Authorised finance team member profile and RBAC role record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 254 },
+        "role": { "type": "string", "enum": ["admin", "finance_manager", "finance_viewer"] },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "lastLoginAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "role", "active", "createdAt", "updatedAt"]
+    },
+    "UserInvite": {
+      "title": "UserInvite",
+      "description": "Administrator-issued invitation binding an email address to an allowed role.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 254 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["admin", "finance_manager", "finance_viewer"] },
+        "active": { "type": "boolean" },
+        "invitedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "displayName", "role", "active", "invitedBy", "createdAt", "updatedAt"]
+    },
+    "Programme": {
+      "title": "Programme",
+      "description": "Ministry or regional programme whose calculated balance derives from allocated transactions.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "description": { "type": "string", "maxLength": 600 },
+        "status": { "type": "string", "enum": ["active", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": ["id", "name", "status", "createdAt", "createdBy", "updatedAt", "updatedBy"]
+    },
+    "BankTransaction": {
+      "title": "BankTransaction",
+      "description": "Imported or manually recorded bank transaction stored in positive integer EUR cents.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "transactionDate": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "bookingDate": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "description": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "counterparty": { "type": "string", "maxLength": 180 },
+        "reference": { "type": "string", "maxLength": 120 },
+        "amountMinor": { "type": "integer" },
+        "type": { "type": "string", "enum": ["income", "expense"] },
+        "currency": { "type": "string", "enum": ["EUR"] },
+        "source": { "type": "string", "enum": ["csv", "pdf", "manual"] },
+        "importBatchId": { "type": "string", "maxLength": 128 },
+        "bankAccountLabel": { "type": "string", "maxLength": 120 },
+        "externalFingerprint": { "type": "string", "minLength": 8, "maxLength": 128 },
+        "allocationStatus": { "type": "string", "enum": ["unallocated", "partially_allocated", "allocated"] },
+        "voided": { "type": "boolean" },
+        "voidReason": { "type": "string", "maxLength": 300 },
+        "notes": { "type": "string", "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": [
+        "id",
+        "transactionDate",
+        "description",
+        "amountMinor",
+        "type",
+        "currency",
+        "source",
+        "externalFingerprint",
+        "allocationStatus",
+        "createdAt",
+        "createdBy",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "TransactionFingerprint": {
+      "title": "TransactionFingerprint",
+      "description": "Deterministic deduplication lock document preventing duplicate bank transaction imports.",
+      "type": "object",
+      "properties": {
+        "fingerprint": { "type": "string", "minLength": 8, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "transactionId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": ["fingerprint", "transactionId", "createdAt", "createdBy"]
+    },
+    "Allocation": {
+      "title": "Allocation",
+      "description": "Allocation linking a portion or all of a bank transaction to a programme.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "transactionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "programmeId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "amountMinor": { "type": "integer" },
+        "type": { "type": "string", "enum": ["income", "expense"] },
+        "note": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": [
+        "id",
+        "transactionId",
+        "programmeId",
+        "amountMinor",
+        "type",
+        "createdAt",
+        "createdBy",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "ImportBatch": {
+      "title": "ImportBatch",
+      "description": "Metadata and validation counts for a local browser-processed CSV or PDF bank statement import.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "fileType": { "type": "string", "enum": ["csv", "pdf"] },
+        "fileSizeBytes": { "type": "integer" },
+        "fileHash": { "type": "string", "minLength": 8, "maxLength": 128 },
+        "status": {
+          "type": "string",
+          "enum": ["preview", "validated", "completed", "completed_with_skips", "failed"]
+        },
+        "totalRows": { "type": "integer" },
+        "validRows": { "type": "integer" },
+        "duplicateRows": { "type": "integer" },
+        "invalidRows": { "type": "integer" },
+        "importedRows": { "type": "integer" },
+        "skippedRows": { "type": "integer" },
+        "reportedBalanceMinor": { "type": "integer" },
+        "reportedBalanceDate": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "completedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "fileName",
+        "fileType",
+        "fileSizeBytes",
+        "fileHash",
+        "status",
+        "totalRows",
+        "validRows",
+        "duplicateRows",
+        "invalidRows",
+        "importedRows",
+        "skippedRows",
+        "createdAt",
+        "createdBy"
+      ]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Append-only audit trail entry recording finance state changes.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorDisplayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "action": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "entityType": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "entityId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "before": { "type": "object" },
+        "after": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "correlationId": { "type": "string", "maxLength": 128 }
+      },
+      "required": [
+        "id",
+        "actorUid",
+        "actorDisplayName",
+        "action",
+        "entityType",
+        "entityId",
+        "summary",
+        "createdAt"
+      ]
+    },
+    "Settings": {
+      "title": "Settings",
+      "description": "Organisation-wide configuration for locale, reporting year, opening balance, and CSV defaults.",
+      "type": "object",
+      "properties": {
+        "organisationName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "currency": { "type": "string", "enum": ["EUR"] },
+        "locale": { "type": "string", "enum": ["de-DE"] },
+        "financialYearStartMonth": { "type": "integer" },
+        "reportingYear": { "type": "integer" },
+        "defaultReportingPeriod": {
+          "type": "string",
+          "enum": ["current_month", "current_quarter", "ytd", "last_12_months"]
+        },
+        "datePolicy": { "type": "string", "enum": ["transactionDate", "bookingDate"] },
+        "openingBalanceMinor": { "type": "integer" },
+        "openingBalanceDate": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "csvDelimiterPreference": { "type": "string", "enum": ["auto", ";", ","] },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": [
+        "organisationName",
+        "currency",
+        "locale",
+        "financialYearStartMonth",
+        "reportingYear",
+        "defaultReportingPeriod",
+        "datePolicy",
+        "csvDelimiterPreference",
+        "updatedAt",
+        "updatedBy"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User profiles and RBAC roles keyed by Firebase Auth UID."
+    },
+    "/userInvites/{inviteEmail}": {
+      "schema": { "$ref": "#/entities/UserInvite" },
+      "description": "Admin-issued email invites authorizing specific roles on first sign-in."
+    },
+    "/programmes/{programmeId}": {
+      "schema": { "$ref": "#/entities/Programme" },
+      "description": "Active and archived Jesus Youth Germany programmes."
+    },
+    "/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/BankTransaction" },
+      "description": "Bank statement and manual EUR transactions."
+    },
+    "/transactionFingerprints/{fingerprintId}": {
+      "schema": { "$ref": "#/entities/TransactionFingerprint" },
+      "description": "Atomic duplicate lock records for imported bank transactions."
+    },
+    "/allocations/{allocationId}": {
+      "schema": { "$ref": "#/entities/Allocation" },
+      "description": "Single and split allocations linking transactions to programmes."
+    },
+    "/importBatches/{batchId}": {
+      "schema": { "$ref": "#/entities/ImportBatch" },
+      "description": "Metadata and counts for local CSV/PDF import batches."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Append-only audit history of finance changes."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/Settings" },
+      "description": "Organisation finance and reporting settings."
+    }
+  }
+}

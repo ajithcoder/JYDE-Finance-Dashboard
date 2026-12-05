@@ -1,0 +1,6 @@
+{
+  "name": "JY Finance — Germany Stewardship",
+  "description": "Internal financial stewardship portal and dashboard for JY Finance Germany operations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,507 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Reusable Hardened Helpers
+    // -------------------------------------------------------------------------
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidIsoDate(d) {
+      return d is string && d.size() == 10 && d.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function userDocExists() {
+      return isSignedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function currentUserDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isBootstrapAdmin() {
+      return isVerifiedUser()
+        && request.auth.token.email != null
+        && request.auth.token.email.lower() == 'ajithelengical@gmail.com'
+        && (!userDocExists() || currentUserDoc().active == true);
+    }
+
+    function isActiveUser() {
+      return isVerifiedUser()
+        && userDocExists()
+        && currentUserDoc().active == true;
+    }
+
+    function isAdmin() {
+      return isBootstrapAdmin()
+        || (isActiveUser() && currentUserDoc().role == 'admin');
+    }
+
+    function isFinanceManager() {
+      return isActiveUser() && currentUserDoc().role == 'finance_manager';
+    }
+
+    function isFinanceViewer() {
+      return isActiveUser() && currentUserDoc().role == 'finance_viewer';
+    }
+
+    function isActiveReader() {
+      return isAdmin() || isFinanceManager() || isFinanceViewer();
+    }
+
+    function isManagerOrAdmin() {
+      return isAdmin() || isFinanceManager();
+    }
+
+    // -------------------------------------------------------------------------
+    // Entity Validation Blueprints
+    // -------------------------------------------------------------------------
+    function isValidUser(data, uid) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'role', 'active', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'role', 'active', 'createdAt', 'updatedAt', 'lastLoginAt'])
+        && isValidId(data.uid)
+        && data.uid == uid
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && data.role in ['admin', 'finance_manager', 'finance_viewer']
+        && data.active is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && (!('lastLoginAt' in data) || data.lastLoginAt is timestamp);
+    }
+
+    function isValidInvite(data) {
+      return data.keys().hasAll(['email', 'displayName', 'role', 'active', 'invitedBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['email', 'displayName', 'role', 'active', 'invitedBy', 'createdAt', 'updatedAt'])
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+        && data.role in ['admin', 'finance_manager', 'finance_viewer']
+        && data.active is bool
+        && isValidId(data.invitedBy)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProgramme(data, docId) {
+      return data.keys().hasAll(['id', 'name', 'status', 'createdAt', 'createdBy', 'updatedAt', 'updatedBy'])
+        && data.keys().hasOnly(['id', 'name', 'description', 'status', 'createdAt', 'createdBy', 'updatedAt', 'updatedBy'])
+        && isValidId(data.id)
+        && data.id == docId
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 140
+        && (!('description' in data) || (data.description is string && data.description.size() <= 600))
+        && data.status in ['active', 'archived']
+        && data.createdAt is timestamp
+        && isValidId(data.createdBy)
+        && data.updatedAt is timestamp
+        && isValidId(data.updatedBy);
+    }
+
+    function isValidTransaction(data, docId) {
+      return data.keys().hasAll([
+          'id', 'transactionDate', 'description', 'amountMinor', 'type',
+          'currency', 'source', 'externalFingerprint', 'allocationStatus',
+          'createdAt', 'createdBy', 'updatedAt', 'updatedBy'
+        ])
+        && data.keys().hasOnly([
+          'id', 'transactionDate', 'bookingDate', 'description', 'counterparty',
+          'reference', 'amountMinor', 'type', 'currency', 'source',
+          'importBatchId', 'bankAccountLabel', 'externalFingerprint',
+          'allocationStatus', 'voided', 'voidReason', 'notes',
+          'createdAt', 'createdBy', 'updatedAt', 'updatedBy'
+        ])
+        && isValidId(data.id)
+        && data.id == docId
+        && isValidIsoDate(data.transactionDate)
+        && (!('bookingDate' in data) || isValidIsoDate(data.bookingDate))
+        && data.description is string && data.description.size() >= 1 && data.description.size() <= 400
+        && (!('counterparty' in data) || (data.counterparty is string && data.counterparty.size() <= 180))
+        && (!('reference' in data) || (data.reference is string && data.reference.size() <= 120))
+        && data.amountMinor is int && data.amountMinor > 0 && data.amountMinor <= 1000000000
+        && data.type in ['income', 'expense']
+        && data.currency == 'EUR'
+        && data.source in ['csv', 'pdf', 'manual']
+        && (!('importBatchId' in data) || (data.importBatchId is string && data.importBatchId.size() <= 128))
+        && (!('bankAccountLabel' in data) || (data.bankAccountLabel is string && data.bankAccountLabel.size() <= 120))
+        && data.externalFingerprint is string && data.externalFingerprint.size() >= 8 && data.externalFingerprint.size() <= 128
+        && data.allocationStatus in ['unallocated', 'partially_allocated', 'allocated']
+        && (!('voided' in data) || data.voided is bool)
+        && (!('voidReason' in data) || (data.voidReason is string && data.voidReason.size() <= 300))
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 600))
+        && data.createdAt is timestamp
+        && isValidId(data.createdBy)
+        && data.updatedAt is timestamp
+        && isValidId(data.updatedBy);
+    }
+
+    function isValidFingerprint(data, fpId) {
+      return data.keys().hasAll(['fingerprint', 'transactionId', 'createdAt', 'createdBy'])
+        && data.keys().hasOnly(['fingerprint', 'transactionId', 'createdAt', 'createdBy'])
+        && isValidId(data.fingerprint)
+        && data.fingerprint == fpId
+        && isValidId(data.transactionId)
+        && data.createdAt is timestamp
+        && isValidId(data.createdBy);
+    }
+
+    function isValidAllocation(data, docId) {
+      return data.keys().hasAll([
+          'id', 'transactionId', 'programmeId', 'amountMinor', 'type',
+          'createdAt', 'createdBy', 'updatedAt', 'updatedBy'
+        ])
+        && data.keys().hasOnly([
+          'id', 'transactionId', 'programmeId', 'amountMinor', 'type',
+          'note', 'createdAt', 'createdBy', 'updatedAt', 'updatedBy'
+        ])
+        && isValidId(data.id)
+        && data.id == docId
+        && isValidId(data.transactionId)
+        && isValidId(data.programmeId)
+        && data.amountMinor is int && data.amountMinor > 0 && data.amountMinor <= 1000000000
+        && data.type in ['income', 'expense']
+        && (!('note' in data) || (data.note is string && data.note.size() <= 400))
+        && data.createdAt is timestamp
+        && isValidId(data.createdBy)
+        && data.updatedAt is timestamp
+        && isValidId(data.updatedBy);
+    }
+
+    function isValidImportBatch(data, docId) {
+      return data.keys().hasAll([
+          'id', 'fileName', 'fileType', 'fileSizeBytes', 'fileHash', 'status',
+          'totalRows', 'validRows', 'duplicateRows', 'invalidRows',
+          'importedRows', 'skippedRows', 'createdAt', 'createdBy'
+        ])
+        && data.keys().hasOnly([
+          'id', 'fileName', 'fileType', 'fileSizeBytes', 'fileHash', 'status',
+          'totalRows', 'validRows', 'duplicateRows', 'invalidRows',
+          'importedRows', 'skippedRows', 'reportedBalanceMinor',
+          'reportedBalanceDate', 'createdAt', 'createdBy', 'completedAt'
+        ])
+        && isValidId(data.id)
+        && data.id == docId
+        && data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 200
+        && data.fileType in ['csv', 'pdf']
+        && data.fileSizeBytes is int && data.fileSizeBytes >= 0 && data.fileSizeBytes <= 26214400
+        && data.fileHash is string && data.fileHash.size() >= 8 && data.fileHash.size() <= 128
+        && data.status in ['preview', 'validated', 'completed', 'completed_with_skips', 'failed']
+        && data.totalRows is int && data.totalRows >= 0 && data.totalRows <= 50000
+        && data.validRows is int && data.validRows >= 0 && data.validRows <= data.totalRows
+        && data.duplicateRows is int && data.duplicateRows >= 0 && data.duplicateRows <= data.totalRows
+        && data.invalidRows is int && data.invalidRows >= 0 && data.invalidRows <= data.totalRows
+        && data.importedRows is int && data.importedRows >= 0 && data.importedRows <= data.totalRows
+        && data.skippedRows is int && data.skippedRows >= 0 && data.skippedRows <= data.totalRows
+        && (!('reportedBalanceMinor' in data) || (data.reportedBalanceMinor is int && data.reportedBalanceMinor >= -1000000000 && data.reportedBalanceMinor <= 1000000000))
+        && (!('reportedBalanceDate' in data) || isValidIsoDate(data.reportedBalanceDate))
+        && data.createdAt is timestamp
+        && isValidId(data.createdBy)
+        && (!('completedAt' in data) || data.completedAt is timestamp);
+    }
+
+    function isValidAuditLog(data, docId) {
+      return data.keys().hasAll([
+          'id', 'actorUid', 'actorDisplayName', 'action',
+          'entityType', 'entityId', 'summary', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'actorUid', 'actorDisplayName', 'action',
+          'entityType', 'entityId', 'summary', 'before', 'after',
+          'createdAt', 'correlationId'
+        ])
+        && isValidId(data.id)
+        && data.id == docId
+        && isValidId(data.actorUid)
+        && data.actorDisplayName is string && data.actorDisplayName.size() >= 1 && data.actorDisplayName.size() <= 120
+        && data.action is string && data.action.size() >= 1 && data.action.size() <= 80
+        && data.entityType is string && data.entityType.size() >= 1 && data.entityType.size() <= 60
+        && data.entityId is string && data.entityId.size() >= 1 && data.entityId.size() <= 128
+        && data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 400
+        && (!('before' in data) || data.before is map)
+        && (!('after' in data) || data.after is map)
+        && data.createdAt is timestamp
+        && (!('correlationId' in data) || (data.correlationId is string && data.correlationId.size() <= 128));
+    }
+
+    function isValidSettings(data) {
+      return data.keys().hasAll([
+          'organisationName', 'currency', 'locale', 'financialYearStartMonth',
+          'reportingYear', 'defaultReportingPeriod', 'datePolicy',
+          'csvDelimiterPreference', 'updatedAt', 'updatedBy'
+        ])
+        && data.keys().hasOnly([
+          'organisationName', 'currency', 'locale', 'financialYearStartMonth',
+          'reportingYear', 'defaultReportingPeriod', 'datePolicy',
+          'openingBalanceMinor', 'openingBalanceDate',
+          'csvDelimiterPreference', 'updatedAt', 'updatedBy'
+        ])
+        && data.organisationName is string && data.organisationName.size() >= 1 && data.organisationName.size() <= 160
+        && data.currency == 'EUR'
+        && data.locale == 'de-DE'
+        && data.financialYearStartMonth is int && data.financialYearStartMonth >= 1 && data.financialYearStartMonth <= 12
+        && data.reportingYear is int && data.reportingYear >= 2000 && data.reportingYear <= 2100
+        && data.defaultReportingPeriod in ['current_month', 'current_quarter', 'ytd', 'last_12_months']
+        && data.datePolicy in ['transactionDate', 'bookingDate']
+        && (!('openingBalanceMinor' in data) || (data.openingBalanceMinor is int && data.openingBalanceMinor >= -1000000000 && data.openingBalanceMinor <= 1000000000))
+        && (!('openingBalanceDate' in data) || isValidIsoDate(data.openingBalanceDate))
+        && data.csvDelimiterPreference in ['auto', ';', ',']
+        && data.updatedAt is timestamp
+        && isValidId(data.updatedBy);
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Rules
+    // -------------------------------------------------------------------------
+
+    // 1. Users (PII Isolation + Zero Self-Promotion)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidUser(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          (isBootstrapAdmin() && request.auth.uid == userId && incoming().role == 'admin' && incoming().active == true)
+          ||
+          (
+            request.auth.uid == userId
+            && request.auth.token.email != null
+            && exists(/databases/$(database)/documents/userInvites/$(request.auth.token.email.lower()))
+            && get(/databases/$(database)/documents/userInvites/$(request.auth.token.email.lower())).data.active == true
+            && incoming().role == get(/databases/$(database)/documents/userInvites/$(request.auth.token.email.lower())).data.role
+            && incoming().active == true
+          )
+          ||
+          isAdmin()
+        );
+
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidUser(incoming(), userId)
+        && incoming().createdAt == existing().createdAt
+        && incoming().uid == existing().uid
+        && incoming().updatedAt == request.time
+        && (
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'role', 'active', 'updatedAt', 'lastLoginAt']))
+          ||
+          (
+            request.auth.uid == userId
+            && isActiveUser()
+            && incoming().role == existing().role
+            && incoming().active == existing().active
+            && incoming().email == existing().email
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'lastLoginAt', 'updatedAt'])
+          )
+        );
+
+      allow delete: if false;
+    }
+
+    // 2. User Invites
+    match /userInvites/{inviteEmail} {
+      allow get: if isVerifiedUser()
+        && inviteEmail is string && inviteEmail.size() >= 3 && inviteEmail.size() <= 254
+        && (isAdmin() || (request.auth.token.email != null && request.auth.token.email.lower() == inviteEmail));
+      allow list: if isAdmin();
+
+      allow create: if isAdmin()
+        && inviteEmail is string && inviteEmail.size() >= 3 && inviteEmail.size() <= 254
+        && isValidInvite(incoming())
+        && incoming().email == inviteEmail
+        && incoming().invitedBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAdmin()
+        && inviteEmail is string && inviteEmail.size() >= 3 && inviteEmail.size() <= 254
+        && isValidInvite(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().email == existing().email
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'role', 'active', 'updatedAt']);
+
+      allow delete: if isAdmin() && inviteEmail is string && inviteEmail.size() >= 3 && inviteEmail.size() <= 254;
+    }
+
+    // 3. Programmes
+    match /programmes/{programmeId} {
+      allow get: if isValidId(programmeId) && isActiveReader();
+      allow list: if isActiveReader();
+
+      allow create: if isManagerOrAdmin()
+        && isValidId(programmeId)
+        && isValidProgramme(incoming(), programmeId)
+        && incoming().createdBy == request.auth.uid
+        && incoming().updatedBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isManagerOrAdmin()
+        && isValidId(programmeId)
+        && isValidProgramme(incoming(), programmeId)
+        && incoming().createdAt == existing().createdAt
+        && incoming().createdBy == existing().createdBy
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'description', 'status', 'updatedAt', 'updatedBy']);
+
+      allow delete: if isAdmin() && isValidId(programmeId);
+    }
+
+    // 4. Bank Transactions
+    match /transactions/{transactionId} {
+      allow get: if isValidId(transactionId) && isActiveReader();
+      allow list: if isActiveReader();
+
+      allow create: if isManagerOrAdmin()
+        && isValidId(transactionId)
+        && isValidTransaction(incoming(), transactionId)
+        && incoming().createdBy == request.auth.uid
+        && incoming().updatedBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isManagerOrAdmin()
+        && isValidId(transactionId)
+        && isValidTransaction(incoming(), transactionId)
+        && incoming().createdAt == existing().createdAt
+        && incoming().createdBy == existing().createdBy
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['allocationStatus', 'updatedAt', 'updatedBy'])
+          ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['counterparty', 'reference', 'notes', 'voided', 'voidReason', 'updatedAt', 'updatedBy'])
+          ||
+          (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['description', 'counterparty', 'reference', 'notes', 'voided', 'voidReason', 'allocationStatus', 'updatedAt', 'updatedBy']))
+        );
+
+      allow delete: if isAdmin() && isValidId(transactionId);
+    }
+
+    // 5. Transaction Fingerprints (Atomic Deduplication Lock)
+    match /transactionFingerprints/{fingerprintId} {
+      allow get: if isValidId(fingerprintId) && isActiveReader();
+      allow list: if isActiveReader();
+
+      allow create: if isManagerOrAdmin()
+        && isValidId(fingerprintId)
+        && isValidFingerprint(incoming(), fingerprintId)
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && existsAfter(/databases/$(database)/documents/transactions/$(incoming().transactionId));
+
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(fingerprintId);
+    }
+
+    // 6. Allocations (Single & Split)
+    match /allocations/{allocationId} {
+      allow get: if isValidId(allocationId) && isActiveReader();
+      allow list: if isActiveReader();
+
+      allow create: if isManagerOrAdmin()
+        && isValidId(allocationId)
+        && isValidAllocation(incoming(), allocationId)
+        && incoming().createdBy == request.auth.uid
+        && incoming().updatedBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/transactions/$(incoming().transactionId))
+        && exists(/databases/$(database)/documents/programmes/$(incoming().programmeId))
+        && get(/databases/$(database)/documents/programmes/$(incoming().programmeId)).data.status == 'active'
+        && get(/databases/$(database)/documents/transactions/$(incoming().transactionId)).data.type == incoming().type
+        && incoming().amountMinor <= get(/databases/$(database)/documents/transactions/$(incoming().transactionId)).data.amountMinor;
+
+      allow update: if isManagerOrAdmin()
+        && isValidId(allocationId)
+        && isValidAllocation(incoming(), allocationId)
+        && incoming().createdAt == existing().createdAt
+        && incoming().createdBy == existing().createdBy
+        && incoming().transactionId == existing().transactionId
+        && incoming().type == existing().type
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/programmes/$(incoming().programmeId))
+        && get(/databases/$(database)/documents/programmes/$(incoming().programmeId)).data.status == 'active'
+        && incoming().amountMinor <= get(/databases/$(database)/documents/transactions/$(incoming().transactionId)).data.amountMinor
+        && incoming().diff(existing()).affectedKeys().hasOnly(['programmeId', 'amountMinor', 'note', 'updatedAt', 'updatedBy']);
+
+      allow delete: if isManagerOrAdmin() && isValidId(allocationId);
+    }
+
+    // 7. Import Batches
+    match /importBatches/{batchId} {
+      allow get: if isValidId(batchId) && isActiveReader();
+      allow list: if isActiveReader();
+
+      allow create: if isManagerOrAdmin()
+        && isValidId(batchId)
+        && isValidImportBatch(incoming(), batchId)
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time;
+
+      allow update: if isManagerOrAdmin()
+        && isValidId(batchId)
+        && isValidImportBatch(incoming(), batchId)
+        && incoming().createdAt == existing().createdAt
+        && incoming().createdBy == existing().createdBy
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'importedRows', 'skippedRows', 'completedAt']);
+
+      allow delete: if isAdmin() && isValidId(batchId);
+    }
+
+    // 8. Audit Logs (Append-only, Admin resettable)
+    match /auditLogs/{logId} {
+      allow get: if isValidId(logId) && isManagerOrAdmin();
+      allow list: if isManagerOrAdmin();
+
+      allow create: if isManagerOrAdmin()
+        && isValidId(logId)
+        && isValidAuditLog(incoming(), logId)
+        && incoming().actorUid == request.auth.uid
+        && incoming().createdAt == request.time;
+
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(logId);
+    }
+
+    // 9. Organisation Settings
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && isActiveReader();
+      allow list: if isActiveReader();
+
+      allow create, update: if isAdmin()
+        && isValidId(settingId)
+        && isValidSettings(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isAdmin() && isValidId(settingId);
+    }
+  }
+}

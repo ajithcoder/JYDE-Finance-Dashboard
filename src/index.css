@@ -1,0 +1,152 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-light-canvas: #F6F8FB;
+  --color-light-on-canvas: #202A36;
+  --color-light-surface: #FFFFFF;
+  --color-light-on-surface: #202A36;
+  --color-light-surface-subtle: #F1F4F8;
+  --color-light-on-surface-subtle: #202A36;
+  --color-light-ink: #202A36;
+  --color-light-muted-ink: #667085;
+  --color-light-border: #E2E7EF;
+  --color-light-primary: #006699;
+  --color-light-on-primary: #FFFFFF;
+  --color-light-primary-hover: #004B72;
+  --color-light-primary-soft: #E7F2FF;
+  --color-light-on-primary-soft: #004B72;
+  --color-light-positive: #4A7322;
+  --color-light-on-positive: #FFFFFF;
+  --color-light-positive-soft: #EDF5E4;
+  --color-light-on-positive-soft: #3B6A01;
+  --color-light-negative: #C44E52;
+  --color-light-on-negative: #FFFFFF;
+  --color-light-negative-soft: #FCEEEF;
+  --color-light-on-negative-soft: #B9494D;
+  --color-light-warning: #8F4E00;
+  --color-light-on-warning: #FFFFFF;
+  --color-light-warning-soft: #FFEEE2;
+  --color-light-on-warning-soft: #8F4E00;
+  --color-light-accent: #FF9933;
+  --color-light-on-accent: #151A22;
+  --color-light-accent-soft: #FFEEE2;
+  --color-light-on-accent-soft: #8F4E00;
+
+  --color-dark-canvas: #151A22;
+  --color-dark-on-canvas: #F1F4F8;
+  --color-dark-surface: #1D2430;
+  --color-dark-on-surface: #F1F4F8;
+  --color-dark-surface-subtle: #252E3B;
+  --color-dark-on-surface-subtle: #F1F4F8;
+  --color-dark-ink: #F1F4F8;
+  --color-dark-muted-ink: #A3ADBA;
+  --color-dark-border: #343F4E;
+  --color-dark-primary: #6BB2E9;
+  --color-dark-on-primary: #151A22;
+  --color-dark-primary-hover: #90CDFF;
+  --color-dark-primary-soft: #003350;
+  --color-dark-on-primary-soft: #90CDFF;
+  --color-dark-positive: #85BA50;
+  --color-dark-on-positive: #151A22;
+  --color-dark-positive-soft: #1C3700;
+  --color-dark-on-positive-soft: #9FD668;
+  --color-dark-negative: #F0787C;
+  --color-dark-on-negative: #151A22;
+  --color-dark-negative-soft: #432B31;
+  --color-dark-on-negative-soft: #F0787C;
+  --color-dark-warning: #F7932D;
+  --color-dark-on-warning: #151A22;
+  --color-dark-warning-soft: #4C2700;
+  --color-dark-on-warning-soft: #FFB77A;
+  --color-dark-accent: #FF9933;
+  --color-dark-on-accent: #151A22;
+  --color-dark-accent-soft: #4C2700;
+  --color-dark-on-accent-soft: #FFB77A;
+
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+
+  --font-title: "Geist", sans-serif;
+  --font-card: "Geist Mono", monospace;
+  --font-table: "Geist", sans-serif;
+  --font-body: "Geist", sans-serif;
+  --font-label: "Geist", sans-serif;
+  --font-helper: "Geist", sans-serif;
+  --font-mono: "Geist Mono", monospace;
+
+  --text-page-title: 26px;
+  --text-page-title--line-height: 32px;
+  --text-page-title--letter-spacing: -0.02em;
+  --text-page-title--font-weight: 600;
+
+  --text-section-title: 17px;
+  --text-section-title--line-height: 24px;
+  --text-section-title--letter-spacing: -0.01em;
+  --text-section-title--font-weight: 600;
+
+  --text-card-metric: 28px;
+  --text-card-metric--line-height: 34px;
+  --text-card-metric--letter-spacing: -0.02em;
+  --text-card-metric--font-weight: 600;
+
+  --text-table-header: 12px;
+  --text-table-header--line-height: 16px;
+  --text-table-header--letter-spacing: 0.02em;
+  --text-table-header--font-weight: 600;
+
+  --text-body: 14px;
+  --text-body--line-height: 21px;
+  --text-body--letter-spacing: 0px;
+  --text-body--font-weight: 400;
+
+  --text-label: 13px;
+  --text-label--line-height: 18px;
+  --text-label--letter-spacing: 0px;
+  --text-label--font-weight: 500;
+
+  --text-helper: 12px;
+  --text-helper--line-height: 16px;
+  --text-helper--letter-spacing: 0px;
+  --text-helper--font-weight: 400;
+
+  --text-mono-figure: 14px;
+  --text-mono-figure--line-height: 20px;
+  --text-mono-figure--letter-spacing: 0px;
+  --text-mono-figure--font-weight: 500;
+
+  --text-mono-sm: 12px;
+  --text-mono-sm--line-height: 16px;
+  --text-mono-sm--letter-spacing: 0px;
+  --text-mono-sm--font-weight: 400;
+
+  --ease-state-change: cubic-bezier(0.2, 0, 0, 1);
+  --ease-surface-enter: cubic-bezier(0.2, 0, 0, 1);
+}
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

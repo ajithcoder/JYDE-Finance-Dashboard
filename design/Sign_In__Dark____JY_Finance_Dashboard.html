@@ -1,0 +1,360 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In (Dark) — JY Finance Dashboard</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="4e7b228ceed52a2c===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-canvas': '#F6F8FB',
+        'light-on-canvas': '#202A36',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#202A36',
+        'light-surface-subtle': '#F1F4F8',
+        'light-on-surface-subtle': '#202A36',
+        'light-ink': '#202A36',
+        'light-muted-ink': '#667085',
+        'light-border': '#E2E7EF',
+        'light-primary': '#006699',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-hover': '#004B72',
+        'light-primary-soft': '#E7F2FF',
+        'light-on-primary-soft': '#004B72',
+        'light-positive': '#4A7322',
+        'light-on-positive': '#FFFFFF',
+        'light-positive-soft': '#EDF5E4',
+        'light-on-positive-soft': '#3B6A01',
+        'light-negative': '#C44E52',
+        'light-on-negative': '#FFFFFF',
+        'light-negative-soft': '#FCEEEF',
+        'light-on-negative-soft': '#B9494D',
+        'light-warning': '#8F4E00',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-soft': '#FFEEE2',
+        'light-on-warning-soft': '#8F4E00',
+        'light-accent': '#FF9933',
+        'light-on-accent': '#151A22',
+        'light-accent-soft': '#FFEEE2',
+        'light-on-accent-soft': '#8F4E00',
+        'dark-canvas': '#151A22',
+        'dark-on-canvas': '#F1F4F8',
+        'dark-surface': '#1D2430',
+        'dark-on-surface': '#F1F4F8',
+        'dark-surface-subtle': '#252E3B',
+        'dark-on-surface-subtle': '#F1F4F8',
+        'dark-ink': '#F1F4F8',
+        'dark-muted-ink': '#A3ADBA',
+        'dark-border': '#343F4E',
+        'dark-primary': '#6BB2E9',
+        'dark-on-primary': '#151A22',
+        'dark-primary-hover': '#90CDFF',
+        'dark-primary-soft': '#003350',
+        'dark-on-primary-soft': '#90CDFF',
+        'dark-positive': '#85BA50',
+        'dark-on-positive': '#151A22',
+        'dark-positive-soft': '#1C3700',
+        'dark-on-positive-soft': '#9FD668',
+        'dark-negative': '#F0787C',
+        'dark-on-negative': '#151A22',
+        'dark-negative-soft': '#432B31',
+        'dark-on-negative-soft': '#F0787C',
+        'dark-warning': '#F7932D',
+        'dark-on-warning': '#151A22',
+        'dark-warning-soft': '#4C2700',
+        'dark-on-warning-soft': '#FFB77A',
+        'dark-accent': '#FF9933',
+        'dark-on-accent': '#151A22',
+        'dark-accent-soft': '#4C2700',
+        'dark-on-accent-soft': '#FFB77A',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        '3xl': '40px',
+        '4xl': '48px',
+      },
+      fontFamily: {
+        'title': ['"Geist"', 'sans-serif'],
+        'card': ['"Geist Mono"', 'sans-serif'],
+        'table': ['"Geist"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'helper': ['"Geist"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'page-title': ['26px', { lineHeight: '32px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'section-title': ['17px', { lineHeight: '24px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'card-metric': ['28px', { lineHeight: '34px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'table-header': ['12px', { lineHeight: '16px', letterSpacing: '0.02em', fontWeight: '600' }],
+        'body': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'label': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'helper': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-figure': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-canvas dark:bg-dark-canvas text-light-ink dark:text-dark-ink font-body antialiased">
+
+  <div class="min-h-screen flex flex-col justify-between p-lg md:p-2xl">
+    <!-- Top Utility Row: Restrained Theme Switcher -->
+    <header class="w-full max-w-md mx-auto flex items-center justify-end">
+      <button id="theme-toggle-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Switch colour theme" class="inline-flex items-center justify-center w-3xl h-3xl rounded bg-light-surface dark:bg-dark-surface text-light-muted-ink dark:text-dark-muted-ink border border-light-border dark:border-dark-border hover:text-light-ink dark:hover:text-dark-ink hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary transition-colors duration-state-change ease-state-change cursor-pointer">
+        <span id="theme-icon" class="material-symbols-outlined text-lg" aria-hidden="true">light_mode</span>
+      </button>
+    </header>
+
+    <!-- Centered Auth Card -->
+    <main class="w-full max-w-md mx-auto my-auto flex flex-col gap-xl py-xl">
+      <!-- Restrained Brand Header -->
+      <div class="flex flex-col items-center text-center gap-sm">
+        <div class="w-3xl h-3xl rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-xl" aria-hidden="true">account_balance</span>
+        </div>
+        <div class="flex flex-col gap-xs">
+          <h1 data-design-text-token="section-title" class="font-title text-section-title text-light-ink dark:text-dark-ink">JY Finance</h1>
+          <p data-design-text-token="helper" class="font-helper text-helper text-light-muted-ink dark:text-dark-muted-ink">Germany Stewardship · Workspace Access</p>
+        </div>
+      </div>
+
+      <!-- Sign-In Form Card -->
+      <section id="signin-card" aria-label="Sign in" class="bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-lg p-xl md:p-2xl flex flex-col gap-xl">
+        <div class="flex flex-col gap-xs">
+          <h2 data-design-text-token="page-title" class="font-title text-page-title text-light-ink dark:text-dark-ink">Sign in</h2>
+          <p data-design-text-token="body" class="font-body text-body text-light-muted-ink dark:text-dark-muted-ink">
+            Enter your stewardship credentials to continue.
+          </p>
+        </div>
+
+        <!-- Validation Error Banner (Hidden by default) -->
+        <div id="form-error-banner" role="alert" class="hidden p-md rounded-md bg-light-negative-soft dark:bg-dark-negative-soft text-light-on-negative-soft dark:text-dark-on-negative-soft flex items-start gap-sm">
+          <span class="material-symbols-outlined text-lg shrink-0 mt-0.5" aria-hidden="true">error</span>
+          <div class="flex flex-col gap-xs">
+            <span data-design-text-token="label" class="font-label text-label">Unable to sign in</span>
+            <span id="form-error-text" data-design-text-token="helper" class="font-helper text-helper">Please check your email address and password and try again.</span>
+          </div>
+        </div>
+
+        <!-- Forgot Password Info Banner (Hidden by default) -->
+        <div id="forgot-info-banner" role="status" class="hidden p-md rounded-md bg-light-surface-subtle dark:bg-dark-surface-subtle border border-light-border dark:border-dark-border text-light-ink dark:text-dark-ink flex items-start gap-sm">
+          <span class="material-symbols-outlined text-lg text-light-primary-hover dark:text-dark-primary shrink-0 mt-0.5" aria-hidden="true">mail</span>
+          <div class="flex flex-col gap-xs">
+            <span data-design-text-token="label" class="font-label text-label">Password reset</span>
+            <span data-design-text-token="helper" class="font-helper text-helper text-light-muted-ink dark:text-dark-muted-ink">Contact your workspace Administrator to receive a password reset link.</span>
+          </div>
+        </div>
+
+        <form id="signin-form" class="flex flex-col gap-lg" novalidate>
+          <!-- Email Field -->
+          <div class="flex flex-col gap-xs">
+            <label for="signin-email" data-design-text-token="label" class="font-label text-label text-light-ink dark:text-dark-ink">Email address</label>
+            <input id="signin-email" type="email" autocomplete="email" placeholder="name@jy-germany.example" class="w-full h-3xl px-md rounded bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border font-body text-body text-light-ink dark:text-dark-ink placeholder:text-light-muted-ink dark:placeholder:text-dark-muted-ink focus:outline-none focus:ring-2 focus:ring-light-primary dark:focus:ring-dark-primary">
+            <span id="email-error" data-design-text-token="helper" class="hidden font-helper text-helper text-light-negative dark:text-dark-negative">Enter a valid email address.</span>
+          </div>
+
+          <!-- Password Field with Show/Hide Toggle -->
+          <div class="flex flex-col gap-xs">
+            <div class="flex items-center justify-between gap-sm">
+              <label for="signin-password" data-design-text-token="label" class="font-label text-label text-light-ink dark:text-dark-ink">Password</label>
+              <button id="forgot-password-btn" type="button" class="font-helper text-helper text-light-primary-hover dark:text-dark-primary hover:underline cursor-pointer">Forgot password?</button>
+            </div>
+            <div class="relative">
+              <input id="signin-password" type="password" autocomplete="current-password" placeholder="Enter your password" class="w-full h-3xl pl-md pr-3xl rounded bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border font-body text-body text-light-ink dark:text-dark-ink placeholder:text-light-muted-ink dark:placeholder:text-dark-muted-ink focus:outline-none focus:ring-2 focus:ring-light-primary dark:focus:ring-dark-primary">
+              <button id="toggle-password-btn" type="button" aria-label="Show password" aria-pressed="false" class="absolute right-sm top-1/2 -translate-y-1/2 inline-flex items-center justify-center w-2xl h-2xl rounded text-light-muted-ink dark:text-dark-muted-ink hover:text-light-ink dark:hover:text-dark-ink cursor-pointer">
+                <span id="toggle-password-icon" class="material-symbols-outlined text-lg" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+            <span id="password-error" data-design-text-token="helper" class="hidden font-helper text-helper text-light-negative dark:text-dark-negative">Password is required.</span>
+          </div>
+
+          <!-- Primary Sign-In Button -->
+          <button id="signin-submit-btn" type="submit" class="w-full h-3xl px-lg rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:bg-light-primary-hover dark:hover:bg-dark-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary inline-flex items-center justify-center gap-sm font-label text-label transition-colors duration-state-change ease-state-change cursor-pointer">
+            <span id="signin-spinner" class="hidden material-symbols-outlined text-lg animate-spin" aria-hidden="true">progress_activity</span>
+            <span id="signin-btn-label" data-design-text-token="label" class="font-label text-label">Sign In</span>
+          </button>
+        </form>
+      </section>
+
+      <!-- Access-Denied Card State (Hidden by default) -->
+      <section id="access-denied-card" aria-label="Access denied" class="hidden bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-lg p-xl md:p-2xl flex-col items-center text-center gap-lg">
+        <div class="w-4xl h-4xl rounded-full bg-light-negative-soft dark:bg-dark-negative-soft text-light-on-negative-soft dark:text-dark-on-negative-soft flex items-center justify-center">
+          <span class="material-symbols-outlined text-2xl" aria-hidden="true">lock</span>
+        </div>
+        <div class="flex flex-col gap-xs">
+          <h2 data-design-text-token="section-title" class="font-title text-section-title text-light-ink dark:text-dark-ink">Access denied</h2>
+          <p data-design-text-token="body" class="font-body text-body text-light-muted-ink dark:text-dark-muted-ink text-pretty">
+            This account does not have active permission to access the JY Finance workspace, or has been deactivated by an Administrator.
+          </p>
+        </div>
+        <button id="back-to-signin-btn" type="button" class="w-full h-3xl px-lg rounded border border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface text-light-ink dark:text-dark-ink hover:bg-light-surface-subtle dark:hover:bg-dark-surface-subtle font-label text-label cursor-pointer">Try another account</button>
+      </section>
+    </main>
+
+    <!-- Footer: Subtle State Preview Switcher & Demo Notice -->
+    <footer class="w-full max-w-md mx-auto flex flex-col items-center gap-md">
+      <div class="inline-flex flex-wrap items-center justify-center p-xs rounded bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border gap-xs" role="group" aria-label="Preview sign-in states">
+        <button type="button" data-auth-state="default" class="auth-state-btn px-sm py-xs rounded-sm bg-light-surface-subtle dark:bg-dark-surface-subtle text-light-ink dark:text-dark-ink font-helper text-helper cursor-pointer">Default</button>
+        <button type="button" data-auth-state="error" class="auth-state-btn px-sm py-xs rounded-sm text-light-muted-ink dark:text-dark-muted-ink hover:text-light-ink dark:hover:text-dark-ink font-helper text-helper cursor-pointer">Validation Error</button>
+        <button type="button" data-auth-state="loading" class="auth-state-btn px-sm py-xs rounded-sm text-light-muted-ink dark:text-dark-muted-ink hover:text-light-ink dark:hover:text-dark-ink font-helper text-helper cursor-pointer">Loading</button>
+        <button type="button" data-auth-state="denied" class="auth-state-btn px-sm py-xs rounded-sm text-light-muted-ink dark:text-dark-muted-ink hover:text-light-ink dark:hover:text-dark-ink font-helper text-helper cursor-pointer">Access Denied</button>
+      </div>
+      <span data-design-text-token="helper" class="font-helper text-helper text-light-muted-ink dark:text-dark-muted-ink">
+        DEMO DATA · Internal Stewardship Portal
+      </span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      // Theme Switcher
+      const root = document.documentElement;
+      const themeBtn = document.getElementById('theme-toggle-btn');
+      const themeIcon = document.getElementById('theme-icon');
+
+      try {
+        if (localStorage.getItem('jy-theme') === 'dark') {
+          root.classList.add('dark');
+          if (themeIcon) themeIcon.textContent = 'light_mode';
+        }
+      } catch (e) {}
+
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+          const isDark = root.classList.toggle('dark');
+          if (themeIcon) themeIcon.textContent = isDark ? 'light_mode' : 'dark_mode';
+          try {
+            localStorage.setItem('jy-theme', isDark ? 'dark' : 'light');
+          } catch (e) {}
+        });
+      }
+
+      // Show / Hide Password Toggle
+      const passwordInput = document.getElementById('signin-password');
+      const togglePasswordBtn = document.getElementById('toggle-password-btn');
+      const togglePasswordIcon = document.getElementById('toggle-password-icon');
+
+      if (togglePasswordBtn && passwordInput) {
+        togglePasswordBtn.addEventListener('click', () => {
+          const isHidden = passwordInput.type === 'password';
+          passwordInput.type = isHidden ? 'text' : 'password';
+          togglePasswordBtn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+          togglePasswordBtn.setAttribute('aria-pressed', isHidden ? 'true' : 'false');
+          if (togglePasswordIcon) togglePasswordIcon.textContent = isHidden ? 'visibility_off' : 'visibility';
+        });
+      }
+
+      // Forgot Password Inline Info
+      const forgotBtn = document.getElementById('forgot-password-btn');
+      const forgotBanner = document.getElementById('forgot-info-banner');
+      if (forgotBtn && forgotBanner) {
+        forgotBtn.addEventListener('click', () => {
+          forgotBanner.classList.toggle('hidden');
+          forgotBanner.classList.toggle('flex');
+        });
+      }
+
+      // Auth States (Default / Validation Error / Loading / Access Denied)
+      const signinCard = document.getElementById('signin-card');
+      const accessDeniedCard = document.getElementById('access-denied-card');
+      const formErrorBanner = document.getElementById('form-error-banner');
+      const emailInput = document.getElementById('signin-email');
+      const emailError = document.getElementById('email-error');
+      const passwordError = document.getElementById('password-error');
+      const submitBtn = document.getElementById('signin-submit-btn');
+      const spinner = document.getElementById('signin-spinner');
+      const btnLabel = document.getElementById('signin-btn-label');
+      const stateBtns = document.querySelectorAll('.auth-state-btn');
+
+      function setAuthState(state) {
+        stateBtns.forEach(btn => {
+          const active = btn.getAttribute('data-auth-state') === state;
+          btn.className = active
+            ? 'auth-state-btn px-sm py-xs rounded-sm bg-light-surface-subtle dark:bg-dark-surface-subtle text-light-ink dark:text-dark-ink font-helper text-helper cursor-pointer'
+            : 'auth-state-btn px-sm py-xs rounded-sm text-light-muted-ink dark:text-dark-muted-ink hover:text-light-ink dark:hover:text-dark-ink font-helper text-helper cursor-pointer';
+        });
+
+        const isDenied = state === 'denied';
+        signinCard.classList.toggle('hidden', isDenied);
+        signinCard.classList.toggle('flex', !isDenied);
+        accessDeniedCard.classList.toggle('hidden', !isDenied);
+        accessDeniedCard.classList.toggle('flex', isDenied);
+
+        const isError = state === 'error';
+        formErrorBanner.classList.toggle('hidden', !isError);
+        formErrorBanner.classList.toggle('flex', isError);
+        emailError.classList.toggle('hidden', !isError);
+        passwordError.classList.toggle('hidden', !isError);
+
+        const isLoading = state === 'loading';
+        if (emailInput) emailInput.disabled = isLoading;
+        if (passwordInput) passwordInput.disabled = isLoading;
+        if (submitBtn) submitBtn.disabled = isLoading;
+        if (spinner) spinner.classList.toggle('hidden', !isLoading);
+        if (btnLabel) btnLabel.textContent = isLoading ? 'Signing in...' : 'Sign In';
+      }
+
+      stateBtns.forEach(btn => {
+        btn.addEventListener('click', () => setAuthState(btn.getAttribute('data-auth-state')));
+      });
+
+      const backToSigninBtn = document.getElementById('back-to-signin-btn');
+      if (backToSigninBtn) backToSigninBtn.addEventListener('click', () => setAuthState('default'));
+
+      // Live Form Validation on Submit
+      const signinForm = document.getElementById('signin-form');
+      if (signinForm) {
+        signinForm.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const emailVal = emailInput ? emailInput.value.trim() : '';
+          const passVal = passwordInput ? passwordInput.value.trim() : '';
+          const validEmail = emailVal.includes('@') && emailVal.includes('.');
+
+          if (!validEmail || !passVal) {
+            setAuthState('error');
+            emailError.classList.toggle('hidden', validEmail);
+            passwordError.classList.toggle('hidden', !!passVal);
+          } else {
+            setAuthState('loading');
+          }
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>
